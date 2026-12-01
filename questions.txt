@@ -1,0 +1,13 @@
+# Know Your Alfaisal - question bank
+# One question per line:  question|A|B|C|D|correct letter
+# Lines starting with # are ignored.
+In which year was Alfaisal University founded?|1998|2002|2008|2011|B
+Which organization founded Alfaisal University?|Saudi Aramco|Ministry of Education|King Faisal Foundation|King Abdulaziz Foundation|C
+In which city is Alfaisal University located?|Jeddah|Dammam|Riyadh|Makkah|C
+The campus sits on the grounds of which historic place?|Masmak Fortress|King Faisal's Palace at Al Maather|Murabba Palace|Diriyah Gate|B
+Which campus building was completed first, in 2008?|Science|Business|Engineering|Medicine|A
+In which year were the first female students admitted?|2008|2009|2011|2015|C
+In which year was the King Faisal Foundation established?|1964|1976|1985|1999|B
+What is Alfaisal University's motto?|Knowledge is Power|Faith, Knowledge and Performance|Learn, Lead, Serve|Excellence Through Innovation|B
+Alfaisal partners with which nearby hospital?|King Faisal Specialist Hospital|King Fahad Medical City|Dr. Sulaiman Al Habib Hospital|King Khalid University Hospital|A
+Which college does the SE239 Network Programming course belong to?|College of Business|College of Science and General Studies|College of Medicine|College of Engineering and Advanced Computing|D
