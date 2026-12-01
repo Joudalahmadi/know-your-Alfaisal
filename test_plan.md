@@ -20,7 +20,7 @@ Rows 16–18 are checked by hand with the GUI.
 | 13 | Player sends `QUIT` | Gets `BYE`; others told; server keeps running | Pass |
 | 14 | Last player finishes the quiz | `GAMEOVER tala …` | Pass |
 | 15 | New player joins after the game | `OK` | Pass |
-| 16 | 3 GUI clients on different laptops, same Wi-Fi | All play the same quiz | *(fill in)* |
-| 17 | Close a GUI window with X mid-question | Others see the player leave; quiz continues | *(fill in)* |
-| 18 | Ctrl+C on the server with clients connected | Clients get `INFO the server is shutting down` and show "disconnected" | *(fill in)* |
+| 16 | 3 GUI clients on different laptops, same Wi-Fi | All play the same quiz | not tested;no other laptops were availabe so all the clients ran on Mac |
+| 17 | Close a GUI window with X mid-question | Others see the player leave; quiz continues | Pass |
+| 18 | Ctrl+C on the server with clients connected | Clients get `INFO the server is shutting down` and show "disconnected" | Pass |
 
