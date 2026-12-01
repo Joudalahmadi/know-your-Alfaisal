@@ -23,4 +23,4 @@ Rows 16–18 are checked by hand with the GUI.
 | 16 | 3 GUI clients on different laptops, same Wi-Fi | All play the same quiz | *(fill in)* |
 | 17 | Close a GUI window with X mid-question | Others see the player leave; quiz continues | *(fill in)* |
 | 18 | Ctrl+C on the server with clients connected | Clients get `INFO the server is shutting down` and show "disconnected" | *(fill in)* |
-Tested by tala
+
