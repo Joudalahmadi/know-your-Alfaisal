@@ -1,38 +1,4 @@
-"""
-Know Your Alfaisal - quiz server (SE239 course project, topic 2.6)
-==================================================================
-A live trivia game about Alfaisal University. The server sends the same
-question to every player, collects one answer from each, and keeps score.
 
-Run:
-    python server.py            # port 5000
-    python server.py 6000       # another port
-Stop with Ctrl+C.
-
-Protocol (one line of text per message, ending in "\\n")
-    LOGIN <name>    -> OK ... | ERROR <reason>
-    START           -> OK ...  then QUESTION to everyone (needs 3+ players)
-    ANSWER <A-D>    -> OK ... | ERROR <reason>
-    SCORES          -> SCOREBOARD <name>:<score>,...
-    QUIT            -> BYE
-    Server to everyone:
-        INFO <text>                                  someone joined / left, notices
-        QUESTION <n>|<total>|<seconds>|<text>|<A>|<B>|<C>|<D>
-        RESULT <CORRECT|WRONG|TIMEOUT> <score> <right letter>   (to each player)
-        SCOREBOARD <name>:<score>,...                after join, leave, each question
-        GAMEOVER <winner(s)> <points>
-
-Threads in this program
-    main thread      waits in accept() and starts one handler thread per client
-    handler threads  one per client: read a line, act on it, reply
-    quiz thread      started by START: sends questions, waits, scores
-All shared data (self.clients, scores, the open question) is protected by
-self.clients_lock.
-
-Team:
-  Joud Alahmadi  (202502513) - Client Lead, Messages & Data Lead
-  Tala Alhussain (202503421) - Server Lead, Testing & Demo Lead
-"""
 import datetime
 import re
 import socket
