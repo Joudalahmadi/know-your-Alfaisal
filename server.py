@@ -6,11 +6,11 @@ import sys
 import threading
 import time
 
-HOST = ""                     # all interfaces, so other laptops can join
+HOST = ""                    
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
 MIN_PLAYERS = 3
-QUESTION_TIME = 20            # seconds per question
-POINTS = 10                   # points for a correct answer
+QUESTION_TIME = 20            
+POINTS = 10                  
 NAME_RULE = re.compile(r"[A-Za-z0-9_]{1,12}")
 LETTERS = ("A", "B", "C", "D")
 
@@ -25,7 +25,7 @@ def my_addresses() -> list[str]:
     found = []
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-            probe.connect(("8.8.8.8", 80))           # sends nothing; asks the OS which address it would use
+            probe.connect(("8.8.8.8", 80))           
             found.append(probe.getsockname()[0])
     except OSError:
         pass
@@ -47,11 +47,11 @@ def load_questions(filename: str) -> list[dict]:
 class Client:
     def __init__(self, conn: socket.socket, addr) -> None:
         self.conn, self.addr = conn, addr
-        self.name: str | None = None               # set after a good LOGIN
+        self.name: str | None = None               
         self.key = f"{addr[0]}:{addr[1]}"
         self.score = 0
-        self.answer: str | None = None             # answer to the open question, or None
-        self.send_lock = threading.Lock()          # two threads must not write to one socket at once
+        self.answer: str | None = None             
+        self.send_lock = threading.Lock()          
 
     def send(self, text: str) -> None:
         with self.send_lock:
@@ -62,14 +62,14 @@ class QuizServer:
     def __init__(self, questions: list[dict]) -> None:
         self.questions = questions
         self.running = True
-        self.clients: dict[str, Client] = {}       # logged-in name -> Client (shared by all threads)
-        self.connections: dict[str, Client] = {}   # every open connection, logged in or not
+        self.clients: dict[str, Client] = {}       
+        self.connections: dict[str, Client] = {}   
         self.clients_lock = threading.Lock()
-        self.quiz_running = False                  # these four are only changed inside clients_lock
+        self.quiz_running = False                  
         self.question_open = False
-        self.round_players: set[str] = set()       # who received the open question
+        self.round_players: set[str] = set()       
 
-    # --------------------------------------------------- sending to clients
+   
     def broadcast(self, text: str) -> None:
         """Send one line to every logged-in client (copy the list, then send without the lock)."""
         with self.clients_lock:
@@ -78,7 +78,7 @@ class QuizServer:
             try:
                 client.send(text)
             except OSError:
-                pass                                # that client is gone; its own thread cleans up
+                pass                               
 
     def scoreboard(self) -> str:
         """'tala:20,joud:10' - highest score first. Call while holding clients_lock."""
@@ -90,7 +90,7 @@ class QuizServer:
             line = self.scoreboard()
         self.broadcast(line)
 
-    # --------------------------------------------------- one thread per client
+   
     def handle(self, conn: socket.socket, addr) -> None:
         client = Client(conn, addr)
         with self.clients_lock:
@@ -202,7 +202,7 @@ class QuizServer:
         else:
             client.send(f"OK answer {letter} received")
 
-    # --------------------------------------------------- the quiz thread
+   
     def run_quiz(self) -> None:
         total = len(self.questions)
         self.broadcast(f"INFO the quiz begins: {total} questions, {QUESTION_TIME} seconds each")
@@ -213,12 +213,12 @@ class QuizServer:
                     break
                 for c in self.clients.values():
                     c.answer = None
-                self.round_players = set(self.clients)     # late joiners wait for the next question
+                self.round_players = set(self.clients)     
                 self.question_open = True
             fields = [str(number), str(total), str(QUESTION_TIME), q["text"]] + q["options"]
             self.broadcast("QUESTION " + "|".join(fields))
 
-            # wait until everyone in this round answered, or the time is up
+           
             deadline = time.time() + QUESTION_TIME
             while self.running and time.time() < deadline:
                 with self.clients_lock:
@@ -228,14 +228,14 @@ class QuizServer:
                     break
                 time.sleep(0.2)
 
-            # score the round (inside the lock), then send results (outside it)
+           
             results = []
             with self.clients_lock:
                 self.question_open = False
                 for name in self.round_players:
                     c = self.clients.get(name)
                     if c is None:
-                        continue                            # left during the question
+                        continue
                     if c.answer == q["right"]:
                         c.score += POINTS
                         verdict = "CORRECT"
@@ -264,10 +264,10 @@ class QuizServer:
         self.broadcast("INFO press Start quiz to play again")
         log(f"quiz over - winner(s): {winners} with {best} points")
 
-    # --------------------------------------------------- start / stop
+   
     def serve(self) -> None:
         srv = socket.create_server((HOST, PORT))
-        srv.settimeout(0.5)                  # wake up twice a second so Ctrl+C works on Windows too
+        srv.settimeout(0.5)                  
         log(f"Know Your Alfaisal server listening on port {PORT} ({len(self.questions)} questions)")
         for a in my_addresses():
             log(f"other laptops connect to {a}:{PORT}   (this laptop: localhost)")
@@ -291,7 +291,7 @@ class QuizServer:
             conns = list(self.connections.values())
         for c in conns:
             try:
-                c.conn.shutdown(socket.SHUT_RDWR)    # wakes its handler thread, which cleans up
+                c.conn.shutdown(socket.SHUT_RDWR)    
             except OSError:
                 pass
         log("server stopped")
