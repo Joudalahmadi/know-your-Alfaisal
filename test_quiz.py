@@ -1,12 +1,4 @@
-"""
-tests/test_quiz.py - a test script that connects fake players to the server
-==========================================================================
-Starts server.py on port 5099, connects 3+ fake players over TCP and checks
-every reply. Takes about one minute (one question waits the full 20 s).
 
-Run from the project folder:
-    python tests/test_quiz.py
-"""
 import os
 import socket
 import subprocess
@@ -60,13 +52,12 @@ def run_tests() -> None:
     extra.send("LOGIN joud")
     check("Duplicate name rejected", extra.read_until("ERROR") == "ERROR name already taken")
 
-    # 3. a command before LOGIN
+   
     extra.send("SCORES")
     check("Command before LOGIN rejected", extra.read_until("ERROR") == "ERROR login first: LOGIN <name>")
     extra.close()
 
-    # 4. the status command lists everyone (the server also pushes a SCOREBOARD
-    #    whenever someone joins, so read until one lists all three)
+   
     tala.send("SCORES")
     board = None
     for _ in range(5):
@@ -75,7 +66,7 @@ def run_tests() -> None:
             break
     check("SCORES lists all 3 players", board and all(n in board for n in ("tala", "joud", "sara")))
 
-    # 5. bad input never crashes the server
+   
     joud.send("HELLO WORLD")
     r1 = joud.read_until("ERROR")
     joud.sock.sendall(b"\xff\xfe garbage bytes\n")
@@ -84,17 +75,16 @@ def run_tests() -> None:
     r3 = joud.read_until("ERROR")
     check("Unknown command, garbage bytes and ANSWER Z all get ERROR", r1 and r2 and r3)
 
-    # 6. answering before the quiz starts
+  
     joud.send("ANSWER A")
     check("ANSWER before the quiz is rejected", joud.read_until("ERROR") == "ERROR no question is open for you right now")
 
-    # 7. START: everyone gets the same question
+    
     tala.send("START")
     questions = [p.read_until("QUESTION") for p in players]
     first = questions[0] or ""
     check("All 3 players get the same QUESTION", len(set(questions)) == 1 and first.startswith("QUESTION 1|10|20|"))
 
-    # 8. one right, one wrong, one silent; a second answer is refused
     tala.send("ANSWER B")
     joud.send("ANSWER C")
     tala.read_until("OK")
@@ -105,18 +95,15 @@ def run_tests() -> None:
     check("RESULT correct / wrong / timeout", got == ["RESULT CORRECT 10 B", "RESULT WRONG 0 B", "RESULT TIMEOUT 0 B"])
     check("Live SCOREBOARD after the question", joud.read_until("SCOREBOARD") == "SCOREBOARD tala:10,joud:0,sara:0")
 
-    # 9. sudden disconnect: close sara's socket without QUIT
     sara.close()
     check("Sudden disconnect: others are told", tala.read_until("INFO sara left") is not None)
     check("Quiz continues for the others", all(p.read_until("QUESTION 2|") for p in (tala, joud)))
 
-    # 10. clean QUIT
     joud.send("QUIT")
     check("QUIT gets BYE", joud.read_until("BYE") is not None)
     joud.close()
     check("Server keeps running after QUIT", tala.read_until("INFO joud left") is not None)
 
-    # 11. tala answers the rest; the winner is announced
     tala.send("ANSWER A")
     over = None
     for line in tala.lines:
@@ -127,7 +114,6 @@ def run_tests() -> None:
             break
     check("GAMEOVER announces the winner", over is not None and over.startswith("GAMEOVER tala"))
 
-    # 12. a new player can still join
     late = FakePlayer()
     late.send("LOGIN reem")
     check("Server accepts new players after the game", late.read_until("OK") is not None)
@@ -138,7 +124,7 @@ def run_tests() -> None:
 def main() -> None:
     server = subprocess.Popen([sys.executable, "server.py", str(PORT)], cwd=PROJECT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(1)                                     # give the server a moment to start
+    time.sleep(1)                                     
     try:
         run_tests()
     finally:
