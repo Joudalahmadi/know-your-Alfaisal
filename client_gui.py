@@ -1,28 +1,4 @@
-"""
-Know Your Alfaisal - player program with a GUI (SE239 course project, topic 2.6)
-================================================================================
-Join the quiz with a name, answer questions with the A-D buttons, and watch
-the live scoreboard. Works with server.py.
 
-Run:
-    python client_gui.py
-
-What the buttons send:
-    Connect        -> LOGIN <name>
-    Start quiz     -> START
-    A / B / C / D  -> ANSWER <letter>
-    Refresh        -> SCORES
-    Disconnect     -> QUIT
-
-Two threads, the pattern from the lectures:
-    GUI thread       window, buttons, SENDS lines, and decides what each line means
-    receiver thread  blocks on readline() and puts each raw line in a queue
-    poll_events() empties the queue every 100 ms. Only the GUI thread touches widgets.
-
-Team:
-  Joud Alahmadi  (202502513) - Client Lead, Messages & Data Lead
-  Tala Alhussain (202503421) - Server Lead, Testing & Demo Lead
-"""
 import datetime
 import queue
 import socket
@@ -58,7 +34,6 @@ class QuizClientApp:
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.after(POLL_MS, self.poll_events)
 
-    # ------------------------------------------------------------------ layout
     def build_ui(self) -> None:
         pad = {"padx": 5, "pady": 4}
         bar = ttk.Frame(self.root, padding=8)
@@ -86,7 +61,6 @@ class QuizClientApp:
         body = ttk.PanedWindow(self.root, orient="horizontal")
         body.pack(fill="both", expand=True, padx=8)
 
-        # left: the question, four answer buttons, the result
         left = ttk.Frame(body)
         quizf = ttk.LabelFrame(left, text="Quiz", padding=10)
         quizf.pack(fill="both", expand=True)
@@ -101,8 +75,7 @@ class QuizClientApp:
                                         font=("TkDefaultFont", 15, "bold"))
         self.question_label.pack(fill="x", pady=(12, 10))
 
-        # Labels used as buttons: on macOS a tk.Button ignores its background colour,
-        # and we colour the answers green / red after each question.
+        
         self.answer_btns: dict[str, tk.Label] = {}
         for letter in LETTERS:
             btn = tk.Label(quizf, text=f"{letter})", anchor="w", padx=12, pady=9, bg=NORMAL_BG,
@@ -113,7 +86,7 @@ class QuizClientApp:
         self.result_label = tk.Label(quizf, text="", font=("TkDefaultFont", 12, "bold"))
         self.result_label.pack(fill="x", pady=(8, 0))
 
-        # raw protocol view: the same text Wireshark would show
+       
         rawf = ttk.LabelFrame(left, text="Protocol lines  (>> sent   << received)", padding=6)
         rawf.pack(fill="x", pady=(6, 0))
         self.raw = scrolledtext.ScrolledText(rawf, height=6, state="disabled", font=("Courier New", 10))
@@ -122,7 +95,7 @@ class QuizClientApp:
         self.raw.tag_config("in", foreground="#1F6F43")
         body.add(left, weight=3)
 
-        # right: scoreboard, buttons, messages from the server
+        
         right = ttk.LabelFrame(body, text="Scoreboard", padding=6)
         self.users_title = ttk.Label(right, text="0 players online")
         self.users_title.pack(anchor="w")
@@ -144,7 +117,7 @@ class QuizClientApp:
         self.info.tag_config("good", foreground="#1F6F43")
         body.add(right, weight=2)
 
-    # ------------------------------------------------------------- GUI helpers
+   
     def add_info(self, text: str, tag: str = "") -> None:
         self.info.configure(state="normal")
         self.info.insert("end", datetime.datetime.now().strftime("%H:%M  "), "time")
@@ -181,7 +154,7 @@ class QuizClientApp:
         self.table.delete(*self.table.get_children())
         self.users_title.configure(text="0 players online")
 
-    # ---------------------------------------------------- button handlers (GUI)
+    
     def connect(self) -> None:
         if self.sock is not None:
             return
@@ -209,7 +182,7 @@ class QuizClientApp:
 
     def answer(self, letter: str) -> None:
         if not self.question_open or self.my_answer is not None:
-            return                                   # no open question, or already answered
+            return                                  
         self.my_answer = letter
         self.send_line(f"ANSWER {letter}")
         self.answer_btns[letter].configure(bg=CHOSEN_BG)
@@ -217,7 +190,7 @@ class QuizClientApp:
 
     def disconnect(self) -> None:
         if self.sock is not None:
-            self.send_line("QUIT")                   # the server answers BYE and closes
+            self.send_line("QUIT")                  
 
     def on_close(self) -> None:
         if self.sock is not None:
@@ -228,7 +201,7 @@ class QuizClientApp:
                 pass
         self.root.destroy()
 
-    # ------------------------------------------------ receiver thread (network)
+   
     def network_worker(self, host: str, port: int) -> None:
         try:
             sock = socket.create_connection((host, port), timeout=5)
@@ -246,7 +219,7 @@ class QuizClientApp:
             pass
         self.events.put(("closed", sock))
 
-    # ------------------------------------------- queue -> widgets (GUI thread)
+   
     def poll_events(self) -> None:
         while True:
             try:
@@ -272,7 +245,7 @@ class QuizClientApp:
                     self.reset_quiz_panel()
                     self.add_info("-- disconnected --")
                     self.set_state("offline")
-        if self.question_open:                        # countdown
+        if self.question_open:                       
             left = max(0, round(self.deadline - time.time()))
             self.timer_label.configure(text=f"Time left: {left} s")
         self.root.after(POLL_MS, self.poll_events)
@@ -288,7 +261,7 @@ class QuizClientApp:
             self.add_info(rest, "good")
         elif word == "ERROR":
             self.add_info(rest, "error")
-            if not self.logged_in and self.sock is not None:   # e.g. "name already taken"
+            if not self.logged_in and self.sock is not None:  
                 self.add_info("login failed - change the name and press Connect again", "error")
                 self.sock.shutdown(socket.SHUT_RDWR)
         elif word == "INFO":
